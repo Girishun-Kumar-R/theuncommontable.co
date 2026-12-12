@@ -342,8 +342,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
         $('fb-done-title').focus({ preventScroll: true });
       })
       .catch(function () {
-        $('fb-err').innerHTML = 'That did not go through. Please try again, or reply to our email.';
+        var L = { intros: 'The introductions game', failures: 'Failures and advice', opportunities: 'Opportunities across industries', 'one-to-one': 'One-to-one conversations', commitments: 'Commitments at the end', 'not-yet': 'Not yet', yes: 'Yes', maybe: 'Maybe', no: 'No' };
+        var body = ['Recommend (0-10): ' + data.nps, 'Most valuable: ' + (L[data.best] || '-'), 'Met someone to follow up with: ' + (L[data.met] || '-'),
+          'Would come to Edition 02: ' + L[data.again], 'Change or add: ' + (data.change || '-'), 'About tonight: ' + (data.quote || '-'),
+          'May quote with name: ' + (data.quoteOk === 'yes' ? 'Yes' : 'No'), 'Name: ' + (data.name || '(anonymous)')].join('\n');
+        var href = 'mailto:team@theuncommontable.co?subject=' + encodeURIComponent('Edition 01 feedback') + '&body=' + encodeURIComponent(body);
+        $('fb-err').innerHTML = 'We could not save it here. <a href="' + href + '">Tap to send your answers by email</a>. They are already filled in.';
         $('fb-err').hidden = false;
+        track('feedback_fallback_email', {});
       })
       .then(function () { btn.disabled = false; btn.firstChild.nodeValue = 'Send feedback '; });
   });
