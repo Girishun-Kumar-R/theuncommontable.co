@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Subscribers · The Uncommon Table</title>
+<title>Team lists · The Uncommon Table</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0D0F11">
@@ -60,6 +60,11 @@ td.x{width:3rem;text-align:right}
 .del{border:0;background:none;padding:.2rem .4rem;color:var(--mute);font-size:1.1rem;line-height:1}
 .del:hover{color:var(--ember)}
 .empty{padding:3rem 1rem;text-align:center;color:var(--mute)}
+.tabs{display:flex;gap:.25rem;margin-right:auto}
+.tab{min-height:2.4rem;padding:.4rem .85rem;border:1px solid var(--line-2);background:transparent;font-size:.88rem;color:var(--cream-dim)}
+.tab[aria-selected="true"]{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.brand{margin-right:0}
+td.w{min-width:16rem;color:var(--cream-dim)}
 .toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:.7rem 1rem;font-size:.9rem;box-shadow:0 10px 30px rgb(0 0 0/.5)}
 </style>
 </head>
@@ -68,8 +73,8 @@ td.x{width:3rem;text-align:right}
 <section class="gate" id="gate">
   <div class="box">
     <svg class="emb" viewBox="0 0 370 277" aria-hidden="true" focusable="false"><defs><linearGradient id="eal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE4D8"/><stop offset="1" stop-color="#3B3A37"/></linearGradient><linearGradient id="ear" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9631C"/><stop offset="1" stop-color="#5E2A0B"/></linearGradient></defs><polygon points="5,64 184.5,6 314,47.5 265,63 184.5,37.5 104,64 175,87 175,253 130,271 130,111 5,70" fill="#F5EEE3"/><polygon points="130,111 175,125.8 175,253 130,271" fill="#E4D8C9"/><polygon points="314,47.5 364.5,64 364.5,70 241,110 241,195 195,180 195,85.5 265,63" fill="#ED681D"/><polygon points="36,113 100,134 100,224 36,203" fill="url(#eal)"/><polygon points="333,113 269,134 269,224 333,203" fill="url(#ear)"/></svg>
-    <h1>Subscribers</h1>
-    <p id="gate-text">Sign in with an approved Google account to see and export the subscriber list.</p>
+    <h1>Team lists</h1>
+    <p id="gate-text">Sign in with an approved Google account to see and export the subscriber and referral lists.</p>
     <button class="btn btn-primary" id="signin" type="button" hidden>Sign in with Google</button>
     <button class="btn" id="signout-gate" type="button" hidden>Use a different account</button>
     <p class="who" id="gate-who"></p>
@@ -80,18 +85,19 @@ td.x{width:3rem;text-align:right}
 <div id="app" hidden>
   <header class="top">
     <div class="in">
-      <div class="brand"><svg class="emb" viewBox="0 0 370 277" aria-hidden="true" focusable="false"><defs><linearGradient id="ea2l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE4D8"/><stop offset="1" stop-color="#3B3A37"/></linearGradient><linearGradient id="ea2r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9631C"/><stop offset="1" stop-color="#5E2A0B"/></linearGradient></defs><polygon points="5,64 184.5,6 314,47.5 265,63 184.5,37.5 104,64 175,87 175,253 130,271 130,111 5,70" fill="#F5EEE3"/><polygon points="130,111 175,125.8 175,253 130,271" fill="#E4D8C9"/><polygon points="314,47.5 364.5,64 364.5,70 241,110 241,195 195,180 195,85.5 265,63" fill="#ED681D"/><polygon points="36,113 100,134 100,224 36,203" fill="url(#ea2l)"/><polygon points="333,113 269,134 269,224 333,203" fill="url(#ea2r)"/></svg><h1>Subscribers<span class="count" id="count"></span></h1></div>
-      <input class="search" id="q" type="search" placeholder="Search name, email, phone" aria-label="Search subscribers">
+      <div class="brand"><svg class="emb" viewBox="0 0 370 277" aria-hidden="true" focusable="false"><defs><linearGradient id="ea2l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE4D8"/><stop offset="1" stop-color="#3B3A37"/></linearGradient><linearGradient id="ea2r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9631C"/><stop offset="1" stop-color="#5E2A0B"/></linearGradient></defs><polygon points="5,64 184.5,6 314,47.5 265,63 184.5,37.5 104,64 175,87 175,253 130,271 130,111 5,70" fill="#F5EEE3"/><polygon points="130,111 175,125.8 175,253 130,271" fill="#E4D8C9"/><polygon points="314,47.5 364.5,64 364.5,70 241,110 241,195 195,180 195,85.5 265,63" fill="#ED681D"/><polygon points="36,113 100,134 100,224 36,203" fill="url(#ea2l)"/><polygon points="333,113 269,134 269,224 333,203" fill="url(#ea2r)"/></svg><h1 id="view-title">Subscribers<span class="count" id="count"></span></h1></div>
+      <div class="tabs" role="tablist" aria-label="Lists"><button class="tab" type="button" role="tab" data-view="subscribers" aria-selected="true">Subscribers</button><button class="tab" type="button" role="tab" data-view="referrals" aria-selected="false">Referrals</button></div>
+      <input class="search" id="q" type="search" placeholder="Search" aria-label="Search this list">
       <button class="btn btn-primary" id="xlsx" type="button">Download Excel</button>
       <button class="btn" id="csv" type="button">Download CSV</button>
       <button class="btn" id="signout" type="button">Sign out</button>
     </div>
   </header>
   <main>
-    <p class="note">Signed in as <span id="me"></span>. Newest first. Updates live as people subscribe.</p>
+    <p class="note">Signed in as <span id="me"></span>. Newest first. Updates live as entries come in.</p>
     <div class="wrap">
       <table>
-        <thead><tr><th>#</th><th>Date (IST)</th><th>Name</th><th>Phone</th><th>Email</th><th>LinkedIn</th><th>Source</th><th><span class="sr" hidden>Delete</span></th></tr></thead>
+        <thead><tr id="head"></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <p class="empty" id="empty" hidden>No subscribers yet.</p>
@@ -109,13 +115,26 @@ const app = initializeApp({"apiKey":"AIzaSyAYbZfujXt83Y7Wp4oJvEt6tTJr1XbGO18","a
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
-let rows = [], unsub = null;
+let rows = [], unsub = null, user = null, view = 'subscribers';
 
 const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
 const when = (r) => r.createdAt ? fmt.format(r.createdAt.toDate()) : '';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = (u) => /^https:\/\/([a-z]{2,3}\.)?(www\.)?linkedin\.com\//i.test(u || '') ? u : '';
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); }
+
+/* Each list: its columns [heading, field, kind] and Excel column widths. */
+const VIEWS = {
+  subscribers: { title: 'Subscribers', empty: 'No subscribers yet.', file: 'subscribers',
+    cols: [['Date (IST)', 'createdAt', 'd'], ['Name', 'name'], ['Phone', 'phone', 'tel'], ['Email', 'email', 'mail'], ['LinkedIn', 'linkedin', 'li'], ['Source', 'source', 's']],
+    widths: [22, 26, 20, 32, 44, 12] },
+  referrals: { title: 'Referrals', empty: 'No referrals yet.', file: 'referrals',
+    cols: [['Date (IST)', 'createdAt', 'd'], ['Referred by', 'referrerName'], ['Name', 'name'], ['Company', 'company'], ['Role', 'role'], ['City', 'city'],
+           ['Phone', 'phone', 'tel'], ['Email', 'email', 'mail'], ['LinkedIn', 'linkedin', 'li'], ['Why them', 'note', 'w'], ['Source', 'source', 's']],
+    widths: [22, 24, 24, 26, 18, 16, 18, 30, 40, 44, 12] }
+};
+const V = () => VIEWS[view];
+const val = (r, f) => f === 'createdAt' ? when(r) : String(r[f] ?? '');
 
 function gate(text, { signin = false, other = false, who = '', msg = '' } = {}) {
   $('app').hidden = true; $('gate').hidden = false;
@@ -124,25 +143,30 @@ function gate(text, { signin = false, other = false, who = '', msg = '' } = {}) 
   $('gate-who').textContent = who; $('gate-msg').textContent = msg;
 }
 
-function render() {
+function cell(r, [, f, kind]) {
+  const v = val(r, f);
+  if (kind === 'tel') return `<td>${v ? `<a href="tel:${esc(v.replace(/[^+\d]/g, ''))}">${esc(v)}</a>` : ''}</td>`;
+  if (kind === 'mail') return `<td>${v ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : ''}</td>`;
+  if (kind === 'li') { const li = safeUrl(v); return `<td class="li">${li ? `<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">${esc(li.replace(/^https:\/\/(www\.)?/i, ''))}</a>` : esc(v)}</td>`; }
+  return `<td${kind ? ` class="${kind}"` : ''}>${esc(v)}</td>`;
+}
+
+function render(note) {
+  const cfg = V();
+  $('view-title').firstChild.nodeValue = cfg.title;
+  $('head').innerHTML = '<th>#</th>' + cfg.cols.map(([h]) => `<th>${esc(h)}</th>`).join('') + '<th><span hidden>Delete</span></th>';
   const q = $('q').value.trim().toLowerCase();
-  const list = q ? rows.filter((r) => [r.name, r.email, r.phone, r.linkedin, r.source].some((v) => String(v || '').toLowerCase().includes(q))) : rows;
-  $('count').textContent = q ? `${list.length} of ${rows.length}` : String(rows.length);
-  $('empty').hidden = list.length > 0;
-  $('empty').textContent = rows.length ? 'No matches.' : 'No subscribers yet.';
-  $('rows').innerHTML = list.map((r, i) => {
-    const li = safeUrl(r.linkedin);
-    return `<tr><td class="n">${rows.length - rows.indexOf(r)}</td><td class="d">${esc(when(r))}</td><td>${esc(r.name)}</td>`
-      + `<td><a href="tel:${esc(String(r.phone || '').replace(/[^+\d]/g, ''))}">${esc(r.phone)}</a></td>`
-      + `<td><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td>`
-      + `<td class="li">${li ? `<a href="${esc(li)}" target="_blank" rel="noopener noreferrer">${esc(li.replace(/^https:\/\/(www\.)?/i, ''))}</a>` : esc(r.linkedin)}</td>`
-      + `<td class="s">${esc(r.source)}</td><td class="x"><button class="del" type="button" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.name)}" title="Delete">×</button></td></tr>`;
-  }).join('');
+  const list = q ? rows.filter((r) => cfg.cols.some(([, f]) => val(r, f).toLowerCase().includes(q))) : rows;
+  $('count').textContent = note ? '' : (q ? `${list.length} of ${rows.length}` : String(rows.length));
+  $('empty').hidden = !note && list.length > 0;
+  $('empty').textContent = note || (rows.length ? 'No matches.' : cfg.empty);
+  $('rows').innerHTML = note ? '' : list.map((r) => `<tr><td class="n">${rows.length - rows.indexOf(r)}</td>` + cfg.cols.map((c) => cell(r, c)).join('')
+    + `<td class="x"><button class="del" type="button" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.name)}" title="Delete">×</button></td></tr>`).join('');
 }
 
 function table() {
-  const head = ['Date (IST)', 'Name', 'Phone', 'Email', 'LinkedIn', 'Source'];
-  return [head, ...rows.map((r) => [when(r), r.name || '', r.phone || '', r.email || '', r.linkedin || '', r.source || ''])];
+  const cfg = V();
+  return [cfg.cols.map(([h]) => h), ...rows.map((r) => cfg.cols.map(([, f]) => val(r, f)))];
 }
 function save(blob, name) {
   const a = document.createElement('a');
@@ -156,15 +180,15 @@ const stamp = () => new Date().toISOString().slice(0, 10);
 $('csv').addEventListener('click', () => {
   const cell = (v) => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
   const csv = '﻿' + table().map((r) => r.map(cell).join(',')).join('\r\n');
-  save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `uncommon-table-subscribers-${stamp()}.csv`);
+  save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `uncommon-table-${V().file}-${stamp()}.csv`);
 });
 
 /* Excel: a minimal .xlsx where every cell is stored as text, so phone numbers stay exactly as typed. */
-$('xlsx').addEventListener('click', () => save(xlsx(table()), `uncommon-table-subscribers-${stamp()}.xlsx`));
+$('xlsx').addEventListener('click', () => save(xlsx(table()), `uncommon-table-${V().file}-${stamp()}.xlsx`));
 function xlsx(data) {
   const x = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const col = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const widths = [22, 26, 20, 32, 44, 12];
+  const widths = V().widths;
   const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
     + '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
     + '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>'
@@ -173,7 +197,7 @@ function xlsx(data) {
   const files = {
     '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-    'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Subscribers" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + V().title + '" sheetId="1" r:id="rId1"/></sheets></workbook>',
     'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
     'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
     'xl/worksheets/sheet1.xml': sheet
@@ -203,8 +227,8 @@ $('q').addEventListener('input', render);
 $('rows').addEventListener('click', async (e) => {
   const b = e.target.closest('.del'); if (!b) return;
   const r = rows.find((x) => x.id === b.dataset.id); if (!r) return;
-  if (!confirm(`Delete ${r.name} (${r.email})? This cannot be undone.`)) return;
-  try { await deleteDoc(doc(db, 'subscribers', r.id)); toast('Deleted.'); } catch (err) { toast('Could not delete: ' + err.code); }
+  if (!confirm(`Delete ${r.name}${r.email ? ` (${r.email})` : ''}? This cannot be undone.`)) return;
+  try { await deleteDoc(doc(db, view, r.id)); toast('Deleted.'); } catch (err) { toast('Could not delete: ' + err.code); }
 });
 $('signin').addEventListener('click', async () => {
   $('gate-msg').textContent = '';
@@ -215,20 +239,36 @@ const out = () => { if (unsub) { unsub(); unsub = null; } signOut(auth); };
 $('signout').addEventListener('click', out);
 $('signout-gate').addEventListener('click', out);
 
-onAuthStateChanged(auth, (user) => {
+function listen() {
   if (unsub) { unsub(); unsub = null; }
   rows = [];
-  if (!user) { gate('Sign in with an approved Google account to see and export the subscriber list.', { signin: true }); return; }
-  gate('Loading…', { who: user.email });
-  unsub = onSnapshot(query(collection(db, 'subscribers'), orderBy('createdAt', 'desc')), (snap) => {
+  const me = user;
+  unsub = onSnapshot(query(collection(db, view), orderBy('createdAt', 'desc')), (snap) => {
     rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    $('me').textContent = user.email;
+    $('me').textContent = me.email;
     $('gate').hidden = true; $('app').hidden = false;
     render();
   }, (err) => {
-    if (err.code === 'permission-denied') gate('This Google account does not have access to the subscriber list.', { other: true, who: 'Signed in as ' + user.email });
-    else gate('Could not load the list.', { other: true, who: user.email, msg: err.code || String(err) });
+    if (view === 'referrals' && err.code === 'permission-denied' && !$('app').hidden) { rows = []; render('This account cannot read referrals yet. The referrals rule needs to be published in Firebase.'); return; }
+    if (err.code === 'permission-denied') gate('This Google account does not have access to the list.', { other: true, who: 'Signed in as ' + me.email });
+    else gate('Could not load the list.', { other: true, who: me.email, msg: err.code || String(err) });
   });
+}
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.view === view) return;
+  view = b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach((t) => t.setAttribute('aria-selected', String(t === b)));
+  $('q').value = '';
+  rows = []; render();
+  listen();
+}));
+
+onAuthStateChanged(auth, (u) => {
+  if (unsub) { unsub(); unsub = null; }
+  rows = []; user = u;
+  if (!u) { gate('Sign in with an approved Google account to see and export the subscriber and referral lists.', { signin: true }); return; }
+  gate('Loading…', { who: u.email });
+  listen();
 });
 </script>
 </body>
