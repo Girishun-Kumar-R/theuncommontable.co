@@ -86,7 +86,7 @@ td.w{min-width:16rem;color:var(--cream-dim)}
   <header class="top">
     <div class="in">
       <div class="brand"><svg class="emb" viewBox="0 0 370 277" aria-hidden="true" focusable="false"><defs><linearGradient id="ea2l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE4D8"/><stop offset="1" stop-color="#3B3A37"/></linearGradient><linearGradient id="ea2r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9631C"/><stop offset="1" stop-color="#5E2A0B"/></linearGradient></defs><polygon points="5,64 184.5,6 314,47.5 265,63 184.5,37.5 104,64 175,87 175,253 130,271 130,111 5,70" fill="#F5EEE3"/><polygon points="130,111 175,125.8 175,253 130,271" fill="#E4D8C9"/><polygon points="314,47.5 364.5,64 364.5,70 241,110 241,195 195,180 195,85.5 265,63" fill="#ED681D"/><polygon points="36,113 100,134 100,224 36,203" fill="url(#ea2l)"/><polygon points="333,113 269,134 269,224 333,203" fill="url(#ea2r)"/></svg><h1 id="view-title">Subscribers<span class="count" id="count"></span></h1></div>
-      <div class="tabs" role="tablist" aria-label="Lists"><button class="tab" type="button" role="tab" data-view="subscribers" aria-selected="true">Subscribers</button><button class="tab" type="button" role="tab" data-view="referrals" aria-selected="false">Referrals</button></div>
+      <div class="tabs" role="tablist" aria-label="Lists"><button class="tab" type="button" role="tab" data-view="subscribers" aria-selected="true">Subscribers</button><button class="tab" type="button" role="tab" data-view="referrals" aria-selected="false">Referrals</button><button class="tab" type="button" role="tab" data-view="feedback" aria-selected="false">Feedback</button></div>
       <input class="search" id="q" type="search" placeholder="Search" aria-label="Search this list">
       <button class="btn btn-primary" id="xlsx" type="button">Download Excel</button>
       <button class="btn" id="csv" type="button">Download CSV</button>
@@ -131,10 +131,16 @@ const VIEWS = {
   referrals: { title: 'Referrals', empty: 'No referrals yet.', file: 'referrals',
     cols: [['Date (IST)', 'createdAt', 'd'], ['Referred by', 'referrerName'], ['Name', 'name'], ['Company', 'company'], ['Role', 'role'], ['City', 'city'],
            ['Phone', 'phone', 'tel'], ['Email', 'email', 'mail'], ['LinkedIn', 'linkedin', 'li'], ['Why them', 'note', 'w'], ['Source', 'source', 's']],
-    widths: [22, 24, 24, 26, 18, 16, 18, 30, 40, 44, 12] }
+    widths: [22, 24, 24, 26, 18, 16, 18, 30, 40, 44, 12] },
+  feedback: { title: 'Feedback', empty: 'No feedback yet.', file: 'feedback',
+    cols: [['Date (IST)', 'createdAt', 'd'], ['Name', 'name'], ['Recommend (0-10)', 'nps'], ['Most valuable', 'best'], ['Met someone', 'met'], ['Edition 02', 'again'],
+           ['Change or add', 'change', 'w'], ['Quote', 'quote', 'w'], ['May quote', 'quoteOk'], ['Source', 'source', 's']],
+    widths: [22, 22, 16, 30, 14, 12, 50, 50, 11, 14] }
 };
+const LABELS = { best: { intros: 'The introductions game', failures: 'Failures and advice', opportunities: 'Opportunities across industries', 'one-to-one': 'One-to-one conversations', commitments: 'Commitments at the end' },
+  met: { yes: 'Yes', 'not-yet': 'Not yet' }, again: { yes: 'Yes', maybe: 'Maybe', no: 'No' }, quoteOk: { yes: 'Yes', no: 'No' } };
 const V = () => VIEWS[view];
-const val = (r, f) => f === 'createdAt' ? when(r) : String(r[f] ?? '');
+const val = (r, f) => f === 'createdAt' ? when(r) : (LABELS[f] && LABELS[f][r[f]]) || String(r[f] ?? '');
 
 function gate(text, { signin = false, other = false, who = '', msg = '' } = {}) {
   $('app').hidden = true; $('gate').hidden = false;
@@ -161,7 +167,7 @@ function render(note) {
   $('empty').hidden = !note && list.length > 0;
   $('empty').textContent = note || (rows.length ? 'No matches.' : cfg.empty);
   $('rows').innerHTML = note ? '' : list.map((r) => `<tr><td class="n">${rows.length - rows.indexOf(r)}</td>` + cfg.cols.map((c) => cell(r, c)).join('')
-    + `<td class="x"><button class="del" type="button" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.name)}" title="Delete">×</button></td></tr>`).join('');
+    + `<td class="x"><button class="del" type="button" data-id="${esc(r.id)}" aria-label="Delete ${esc(r.name || 'entry')}" title="Delete">×</button></td></tr>`).join('');
 }
 
 function table() {
@@ -227,7 +233,7 @@ $('q').addEventListener('input', render);
 $('rows').addEventListener('click', async (e) => {
   const b = e.target.closest('.del'); if (!b) return;
   const r = rows.find((x) => x.id === b.dataset.id); if (!r) return;
-  if (!confirm(`Delete ${r.name}${r.email ? ` (${r.email})` : ''}? This cannot be undone.`)) return;
+  if (!confirm(`Delete ${r.name || 'this entry'}${r.email ? ` (${r.email})` : ''}? This cannot be undone.`)) return;
   try { await deleteDoc(doc(db, view, r.id)); toast('Deleted.'); } catch (err) { toast('Could not delete: ' + err.code); }
 });
 $('signin').addEventListener('click', async () => {
@@ -249,7 +255,7 @@ function listen() {
     $('gate').hidden = true; $('app').hidden = false;
     render();
   }, (err) => {
-    if (view === 'referrals' && err.code === 'permission-denied' && !$('app').hidden) { rows = []; render('This account cannot read referrals yet. The referrals rule needs to be published in Firebase.'); return; }
+    if (view !== 'subscribers' && err.code === 'permission-denied' && !$('app').hidden) { rows = []; render('This account cannot read this list yet. Its rule needs to be published in Firebase.'); return; }
     if (err.code === 'permission-denied') gate('This Google account does not have access to the list.', { other: true, who: 'Signed in as ' + me.email });
     else gate('Could not load the list.', { other: true, who: me.email, msg: err.code || String(err) });
   });
